@@ -78,6 +78,9 @@ html, body {
 .tab.busy .tab-dot { background: var(--accent); animation: pulse 1s ease-in-out infinite; }
 .tab.unread .tab-dot { background: #8ddb8c; }
 .tab.exited .tab-dot { background: #636e7b; }
+.tab-done { display: none; width: 18px; height: 18px; object-fit: contain; flex: none; }
+.tab.unread .tab-done { display: block; }
+.tab.unread .tab-dot { display: none; }
 @keyframes pulse { 50% { opacity: .25; } }
 .tab-name { overflow: hidden; text-overflow: ellipsis; outline: none; }
 .tab-name[contenteditable="true"] { background: #0f1115; color: #fff; padding: 0 4px; border-radius: 3px; cursor: text; }

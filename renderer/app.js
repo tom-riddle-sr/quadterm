@@ -526,7 +526,7 @@
     t.className = 'tab';
     t.dataset.id = id;
     t.draggable = true;
-    t.innerHTML = '<span class="tab-slot"></span><span class="tab-dot"></span><span class="tab-name"></span><span class="tab-proc"></span><span class="tab-close" title="關閉">×</span>';
+    t.innerHTML = '<span class="tab-slot"></span><span class="tab-dot"></span><img class="tab-done" src="done.png" alt=""><span class="tab-name"></span><span class="tab-proc"></span><span class="tab-close" title="關閉">×</span>';
     return t;
   }
 
