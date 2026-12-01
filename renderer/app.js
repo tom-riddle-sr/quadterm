@@ -194,7 +194,8 @@
     term.onData((d) => {
       if (s.exited) { if (d === '\r') restart(s.id); return; }
       s.typedAt = Date.now();
-      if (s.unread) { s.unread = false; renderTabs(); }
+      // 焦點切換（hover 放大時）和滑鼠回報也會從這裡送出，那些不算看過
+      if (s.unread && !/^\x1b\[(?:[IO]|<[\d;]+[Mm]|M)/.test(d)) { s.unread = false; renderTabs(); }
       qt.write(s.id, d);
     });
     const ptyResize = makePtyResizer(s.id);
