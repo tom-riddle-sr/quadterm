@@ -193,10 +193,12 @@
     term.open(s.host);
     term.onData((d) => {
       if (s.exited) { if (d === '\r') restart(s.id); return; }
+      s.typedAt = Date.now();
+      if (s.unread) { s.unread = false; renderTabs(); }
       qt.write(s.id, d);
     });
     const ptyResize = makePtyResizer(s.id);
-    term.onResize(({ cols, rows }) => ptyResize(cols, rows));
+    term.onResize(({ cols, rows }) => { s.resizedAt = Date.now(); ptyResize(cols, rows); });
     term.onTitleChange((t) => { s.osTitle = t; });
   }
 
@@ -611,17 +613,19 @@
     if (!s || !s.term) return;
     s.term.write(data);
     s.lastData = Date.now();
-    if (!s.busy) { s.busy = true; s.unread = false; renderTabs(); }
+    // 改大小後程式會重畫（shell 重印提示、claude 整個重畫）、打字會回顯，那些不算在跑
+    const now = Date.now();
+    if (!s.busy && now - (s.resizedAt || 0) > 1000 && now - (s.typedAt || 0) > 500) { s.busy = true; s.unread = false; renderTabs(); }
   });
 
-  // 輸出停下來 2 秒 → 不在畫面上的終端標成「有新內容」（例如 claude 做完了）
+  // 輸出停下來 2 秒 → 標成「跑完了」（例如 claude 做完了），在那格打字或放回格子就清掉
   setInterval(() => {
     const now = Date.now();
     let changed = false;
     for (const s of sessions.values()) {
       if (s.busy && now - s.lastData > 2000) {
         s.busy = false;
-        if (slotOf(s.id) < 0 && !s.popped) s.unread = true;
+        if (!s.popped) s.unread = true;
         changed = true;
       }
     }
